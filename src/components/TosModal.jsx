@@ -36,6 +36,11 @@ export default function TosModal({ onAccept, onDecline }) {
             Aggregated and anonymised findings may be used in reports or publications, in which
             case no individual will be identifiable.
           </p>
+          <p>
+            Your profile information will also be used to inform an AI agent, which will use
+            it to personalise interactions and recommendations based on your stated preferences
+            and background.
+          </p>
 
           <h3>4. Data Storage & Security</h3>
           <p>

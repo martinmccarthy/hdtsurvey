@@ -31,13 +31,14 @@ const INITIAL = {
 
 const LAST_STEP = STEPS.length - 1
 
-async function saveToServer(data) {
-  const res = await fetch('http://localhost:3001/save', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) throw new Error('Save failed')
+function saveAsDownload(data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `participant_${data.participantId}.json`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 export default function App() {
@@ -68,16 +69,7 @@ export default function App() {
     if (step < LAST_STEP) {
       setStep(s => s + 1)
     } else {
-      fetch(`http://localhost:3001/tos/${data.participantId}`)
-        .then(r => r.json())
-        .then(({ showTos }) => {
-          if (showTos) {
-            setShowTos(true)
-          } else {
-            const payload = { ...data, submittedAt: new Date().toISOString() }
-            saveToServer(payload).then(() => setDone(true))
-          }
-        })
+      setShowTos(true)
     }
   }
 
@@ -86,7 +78,13 @@ export default function App() {
   const handleTosAccept = () => {
     setShowTos(false)
     const payload = { ...data, submittedAt: new Date().toISOString() }
-    saveToServer(payload).then(() => setDone(true))
+    saveAsDownload(payload)
+    fetch('http://localhost:3001/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(() => {})
+    setDone(true)
   }
 
   const handleTosDecline = () => setShowTos(false)
@@ -300,9 +298,8 @@ export default function App() {
               <div className="success-icon" aria-hidden="true" />
               <h2 className="success-title">Profile saved</h2>
               <p className="success-sub">
-                Thank you, {data.name.split(' ')[0]}. Your profile has been saved as{' '}
-                <strong>participant_{data.participantId}.json</strong> in the{' '}
-                <strong>data/</strong> folder.
+                Thank you, {data.name.split(' ')[0]}. Your profile has been downloaded as{' '}
+                <strong>participant_{data.participantId}.json</strong>.
               </p>
 
               <div className="summary-grid">
